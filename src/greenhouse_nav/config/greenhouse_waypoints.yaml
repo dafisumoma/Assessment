@@ -1,0 +1,115 @@
+metadata:
+  frame_id: map
+  corridor_count: 5
+  crop_bed_count: 4
+  crop_length_m: 3.0
+  crop_half_length_m: 1.5
+  headland_margin_m: 0.8
+  corridor_width_m: 1.0
+  crop_bed_width_m: 0.3
+  waypoint_count: 23
+  notes: >
+    Five navigable corridors are formed by four crop beds and two side walls.
+    Waypoints are placed in the row centerlines, 0.8 m beyond the crop-bed ends
+    to leave turning space in the headlands. Headland transitions are explicit:
+    the robot stops at the row end, rotates in place, crosses laterally, rotates
+    in place again, and then enters the next row. Each row also has a midpoint
+    goal at y=0.0 so Nav2 re-centers before committing to the full row length.
+
+waypoints:
+  - name: row_1_south_entry
+    row: 1
+    kind: row_entry
+    pose: {x: -2.60, y: -2.30, yaw: 1.5708}
+  - name: row_1_mid
+    row: 1
+    kind: row_mid
+    pose: {x: -2.60, y: 0.00, yaw: 1.5708}
+  - name: row_1_north_exit
+    row: 1
+    kind: row_exit
+    pose: {x: -2.60, y: 2.30, yaw: 1.5708}
+  - name: north_headland_turn_east_from_row_1
+    row: 0
+    kind: turn_in_place
+    pose: {x: -2.60, y: 2.30, yaw: 0.0}
+  - name: north_headland_cross_row_1_to_2
+    row: 0
+    kind: headland_cross
+    pose: {x: -1.30, y: 2.30, yaw: 0.0}
+
+  - name: row_2_north_entry
+    row: 2
+    kind: row_entry
+    pose: {x: -1.30, y: 2.30, yaw: -1.5708}
+  - name: row_2_mid
+    row: 2
+    kind: row_mid
+    pose: {x: -1.30, y: 0.00, yaw: -1.5708}
+  - name: row_2_south_exit
+    row: 2
+    kind: row_exit
+    pose: {x: -1.30, y: -2.30, yaw: -1.5708}
+  - name: south_headland_turn_east_from_row_2
+    row: 0
+    kind: turn_in_place
+    pose: {x: -1.30, y: -2.30, yaw: 0.0}
+  - name: south_headland_cross_row_2_to_3
+    row: 0
+    kind: headland_cross
+    pose: {x: 0.00, y: -2.30, yaw: 0.0}
+
+  - name: row_3_south_entry
+    row: 3
+    kind: row_entry
+    pose: {x: 0.00, y: -2.30, yaw: 1.5708}
+  - name: row_3_mid
+    row: 3
+    kind: row_mid
+    pose: {x: 0.00, y: 0.00, yaw: 1.5708}
+  - name: row_3_north_exit
+    row: 3
+    kind: row_exit
+    pose: {x: 0.00, y: 2.30, yaw: 1.5708}
+  - name: north_headland_turn_east_from_row_3
+    row: 0
+    kind: turn_in_place
+    pose: {x: 0.00, y: 2.30, yaw: 0.0}
+  - name: north_headland_cross_row_3_to_4
+    row: 0
+    kind: headland_cross
+    pose: {x: 1.30, y: 2.30, yaw: 0.0}
+
+  - name: row_4_north_entry
+    row: 4
+    kind: row_entry
+    pose: {x: 1.30, y: 2.30, yaw: -1.5708}
+  - name: row_4_mid
+    row: 4
+    kind: row_mid
+    pose: {x: 1.30, y: 0.00, yaw: -1.5708}
+  - name: row_4_south_exit
+    row: 4
+    kind: row_exit
+    pose: {x: 1.30, y: -2.30, yaw: -1.5708}
+  - name: south_headland_turn_east_from_row_4
+    row: 0
+    kind: turn_in_place
+    pose: {x: 1.30, y: -2.30, yaw: 0.0}
+  - name: south_headland_cross_row_4_to_5
+    row: 0
+    kind: headland_cross
+    pose: {x: 2.60, y: -2.30, yaw: 0.0}
+
+  - name: row_5_south_entry
+    row: 5
+    kind: row_entry
+    pose: {x: 2.60, y: -2.30, yaw: 1.5708}
+  - name: row_5_mid
+    row: 5
+    kind: row_mid
+    pose: {x: 2.60, y: 0.00, yaw: 1.5708}
+  - name: row_5_north_exit
+    row: 5
+    kind: row_exit
+    pose: {x: 2.60, y: 2.30, yaw: 1.5708}

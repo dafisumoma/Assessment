@@ -1,0 +1,278 @@
+<?xml version="1.0" ?>
+<!--
+  Greenhouse world for the TurtleBot3 navigation assessment.
+
+  Layout (top-down, x = east, y = north):
+      ┌─────────────────────────────────────┐  ← end_wall_north (y=+3.15)
+      │  ██  ██  ██  ██                     │  ← 4 crop beds (3.0×0.30 m)
+      │  ██  ██  ██  ██                     │     spaced 1.30 m apart
+      │  ██  ██  ██  ██                     │     → 5 corridors of ~1.00 m
+      │                                     │
+      │  ───────── north_headland ─────────  │  ← visual marker (y=+1.50)
+      │                                     │
+      │  ───────── south_headland ─────────  │  ← visual marker (y=-1.50)
+      │                                     │
+      │  ██  ██  ██  ██                     │
+      │  ██  ██  ██  ██                     │
+      │  ██  ██  ██  ██                     │
+      └─────────────────────────────────────┘  ← end_wall_south (y=-3.15)
+      side_wall_west          side_wall_east
+      (x=-3.15)               (x=+3.15)
+
+  Corridor centerlines: x = -2.60, -1.30, 0.00, +1.30, +2.60
+  Crop bed centers:     x = -1.95, -0.65, +0.65, +1.95
+  Corridor width = 1.30 - 0.15 - 0.15 = 1.00 m
+
+  TurtleBot3 Burger spawns at (-2.6, -2.3) in corridor 1, facing north.
+  Waypoints are placed 0.8 m beyond crop-bed ends (±2.30 m y).
+-->
+<sdf version="1.9">
+  <world name="greenhouse_minimal">
+
+    <!-- Standard Earth gravity -->
+    <gravity>0 0 -9.8</gravity>
+
+    <!--
+      Explicit system plugins are required for reliable headless simulation.
+      Without them, Gazebo Sim may skip physics or sensor updates when no
+      GUI is attached. Ordered from lowest-level to highest-level system.
+    -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- Directional light so the lidar has consistent returns -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 8 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- ===== FLOOR ===== -->
+    <!-- 6.6×6.4 m covers the full interior between walls -->
+    <model name="greenhouse_floor">
+      <static>true</static>
+      <link name="floor_link">
+        <collision name="floor_collision">
+          <geometry><box><size>6.6 6.4 0.02</size></box></geometry>
+        </collision>
+        <visual name="floor_visual">
+          <geometry><box><size>6.6 6.4 0.02</size></box></geometry>
+          <material>
+            <ambient>0.52 0.53 0.47 1</ambient>
+            <diffuse>0.52 0.53 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== BOUNDARY WALLS ===== -->
+    <!--
+      Four walls enclose the greenhouse. Each is 0.10 m thick × 0.35 m tall.
+      They provide lidar features for AMCL localization and prevent the robot
+      from driving out of the map. Placed so interior space is 6.3×6.3 m.
+    -->
+
+    <model name="side_wall_west">
+      <static>true</static>
+      <pose>-3.15 0 0.175 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="wall_collision">
+          <geometry><box><size>0.10 6.4 0.35</size></box></geometry>
+        </collision>
+        <visual name="wall_visual">
+          <geometry><box><size>0.10 6.4 0.35</size></box></geometry>
+          <material>
+            <ambient>0.38 0.40 0.42 1</ambient>
+            <diffuse>0.46 0.48 0.50 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="side_wall_east">
+      <static>true</static>
+      <pose>3.15 0 0.175 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="wall_collision">
+          <geometry><box><size>0.10 6.4 0.35</size></box></geometry>
+        </collision>
+        <visual name="wall_visual">
+          <geometry><box><size>0.10 6.4 0.35</size></box></geometry>
+          <material>
+            <ambient>0.38 0.40 0.42 1</ambient>
+            <diffuse>0.46 0.48 0.50 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="end_wall_north">
+      <static>true</static>
+      <pose>0 3.15 0.175 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="wall_collision">
+          <geometry><box><size>6.4 0.10 0.35</size></box></geometry>
+        </collision>
+        <visual name="wall_visual">
+          <geometry><box><size>6.4 0.10 0.35</size></box></geometry>
+          <material>
+            <ambient>0.38 0.40 0.42 1</ambient>
+            <diffuse>0.46 0.48 0.50 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="end_wall_south">
+      <static>true</static>
+      <pose>0 -3.15 0.175 0 0 0</pose>
+      <link name="wall_link">
+        <collision name="wall_collision">
+          <geometry><box><size>6.4 0.10 0.35</size></box></geometry>
+        </collision>
+        <visual name="wall_visual">
+          <geometry><box><size>6.4 0.10 0.35</size></box></geometry>
+          <material>
+            <ambient>0.38 0.40 0.42 1</ambient>
+            <diffuse>0.46 0.48 0.50 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== CROP BEDS ===== -->
+    <!--
+      Four static boxes represent raised crop beds. Each is:
+        - 0.30 m wide (narrow enough for ~1.0 m corridors)
+        - 3.00 m long (leaves ~0.8 m headland at each end)
+        - 0.50 m tall (above the TurtleBot3 lidar height, so it sees them)
+        - Green-colored for visual identification
+
+      Crop beds are spaced 1.30 m apart (center-to-center).
+      With 0.15 m half-width per bed:
+        corridor = 1.30 - 0.15 - 0.15 = 1.00 m usable width.
+
+      This creates five navigable corridors:
+        1: between west wall   and crop_bed_1
+        2: between crop_bed_1  and crop_bed_2
+        3: between crop_bed_2  and crop_bed_3
+        4: between crop_bed_3  and crop_bed_4
+        5: between crop_bed_4  and east wall
+    -->
+
+    <model name="crop_bed_1">
+      <static>true</static>
+      <pose>-1.95 0 0.25 0 0 0</pose>
+      <link name="bed_link">
+        <collision name="bed_collision">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+        </collision>
+        <visual name="bed_visual">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+          <material>
+            <ambient>0.08 0.36 0.14 1</ambient>
+            <diffuse>0.10 0.45 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crop_bed_2">
+      <static>true</static>
+      <pose>-0.65 0 0.25 0 0 0</pose>
+      <link name="bed_link">
+        <collision name="bed_collision">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+        </collision>
+        <visual name="bed_visual">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+          <material>
+            <ambient>0.08 0.36 0.14 1</ambient>
+            <diffuse>0.10 0.45 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crop_bed_3">
+      <static>true</static>
+      <pose>0.65 0 0.25 0 0 0</pose>
+      <link name="bed_link">
+        <collision name="bed_collision">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+        </collision>
+        <visual name="bed_visual">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+          <material>
+            <ambient>0.08 0.36 0.14 1</ambient>
+            <diffuse>0.10 0.45 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crop_bed_4">
+      <static>true</static>
+      <pose>1.95 0 0.25 0 0 0</pose>
+      <link name="bed_link">
+        <collision name="bed_collision">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+        </collision>
+        <visual name="bed_visual">
+          <geometry><box><size>0.30 3.0 0.50</size></box></geometry>
+          <material>
+            <ambient>0.08 0.36 0.14 1</ambient>
+            <diffuse>0.10 0.45 0.18 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== HEADLAND MARKERS ===== -->
+    <!--
+      Visual-only markers (no collision) at y = ±1.50 indicate where the
+      crop beds end and the headland begins. Waypoints are placed 0.8 m
+      beyond the crop ends at y = ±2.30, leaving 0.8 m turning space.
+      These markers help during visual inspection in the Gazebo GUI.
+    -->
+
+    <model name="north_headland_marker">
+      <static>true</static>
+      <pose>0 1.50 0.025 0 0 0</pose>
+      <link name="marker_link">
+        <visual name="marker_visual">
+          <geometry><box><size>6.0 0.05 0.05</size></box></geometry>
+          <material>
+            <ambient>0.75 0.75 0.75 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="south_headland_marker">
+      <static>true</static>
+      <pose>0 -1.50 0.025 0 0 0</pose>
+      <link name="marker_link">
+        <visual name="marker_visual">
+          <geometry><box><size>6.0 0.05 0.05</size></box></geometry>
+          <material>
+            <ambient>0.75 0.75 0.75 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

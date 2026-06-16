@@ -1,0 +1,18 @@
+# ROS 2 / colcon generated output
+build/
+install/
+log/
+
+# Python generated output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / OS files
+*.swp
+*~
+.DS_Store
+.vscode/
+*.pdf
+PROJECT_DOCUMENTATION.md
+SETUP_STUDY_NOTES.md
